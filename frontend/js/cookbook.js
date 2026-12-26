@@ -28,6 +28,7 @@ export function cookbook() {
         saving: false,
         selectedFile: null,
         darkMode: document.documentElement.classList.contains('dark'),
+        scrolled: false,
         isOffline: !navigator.onLine,
         favorites: storage.getFavorites(),
         sortBy: storage.getSortPreference(),
@@ -68,11 +69,11 @@ export function cookbook() {
             if (this.darkMode) {
                 document.documentElement.classList.add('dark');
                 storage.setTheme('dark');
-                document.querySelector('meta[name="theme-color"]').setAttribute('content', '#2f412a');
+                document.querySelector('meta[name="theme-color"]').setAttribute('content', '#2F412A');
             } else {
                 document.documentElement.classList.remove('dark');
                 storage.setTheme('light');
-                document.querySelector('meta[name="theme-color"]').setAttribute('content', '#5e8056');
+                document.querySelector('meta[name="theme-color"]').setAttribute('content', '#4A6741');
             }
         },
 

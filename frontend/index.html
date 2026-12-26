@@ -7,7 +7,7 @@
 
     <!-- PWA Meta Tags -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#5e8056">
+    <meta name="theme-color" content="#4a6741">
     <meta name="description" content="Treasured family recipes passed down through generations, made with love.">
 
     <!-- iOS PWA Support -->
@@ -22,239 +22,123 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png">
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@300;400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
     <style>
-        html {
-            scroll-behavior: smooth;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
+        /* ===== Design tokens ===== */
+        :root {
+            --dur-fast: 150ms; --dur-standard: 280ms; --dur-slow: 450ms;
+            --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
+            --bg: #FAF6EE; --card: #FFFFFF; --ink: #2B2B22; --ink-soft: #5C5A4E;
+            --olive: #4A6741; --olive-deep: #3B5234; --terra: #B45F38;
+            --line: rgba(74, 103, 65, 0.16);
         }
+        .dark {
+            --bg: #1E211C; --card: #272B24; --ink: #EDE9DC; --ink-soft: #B4B2A4;
+            --line: rgba(237, 233, 220, 0.14);
+        }
+        html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            letter-spacing: -0.01em;
-            /* iOS viewport height fix + safe area for notch/home indicator */
-            min-height: -webkit-fill-available;
-            padding-top: env(safe-area-inset-top, 0px);
-            padding-bottom: env(safe-area-inset-bottom, 0px);
+            letter-spacing: -0.01em; min-height: -webkit-fill-available;
+            padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+            background-color: var(--bg); color: var(--ink);
         }
-        h1, h2, h3, .serif {
-            font-family: 'Playfair Display', Georgia, serif;
-            letter-spacing: -0.02em;
-            line-height: 1.2;
+        /* Paper grain over the whole page */
+        body::before {
+            content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.35;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
         }
+        header, main, footer { position: relative; z-index: 1; }
+        h1, h2, h3, .serif { font-family: 'Fraunces', Georgia, serif; letter-spacing: -0.015em; line-height: 1.15; font-variation-settings: 'opsz' 40; }
+        .handwritten { font-family: 'Caveat', cursive; }
         [x-cloak] { display: none !important; }
 
-        /* Placeholder image pattern for recipes without images */
-        .recipe-placeholder {
-            background: linear-gradient(135deg, #f4f7f0 0%, #e3ebe0 50%, #c5d9c0 100%);
-            position: relative;
-            overflow: hidden;
-        }
-        .recipe-placeholder::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 24 24' fill='none' stroke='%235e8056' stroke-width='1' stroke-linecap='round' stroke-linejoin='round' opacity='0.25'%3E%3Cpath d='M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'/%3E%3C/svg%3E");
-            background-size: 60px 60px;
-            background-position: center;
-            background-repeat: no-repeat;
-        }
+        /* Placeholder for modal hero when a recipe has no photo */
+        .recipe-placeholder { background: linear-gradient(135deg, #E4E8D9 0%, #C9D3B4 50%, #9DB996 100%); }
+        .dark .recipe-placeholder { background: linear-gradient(135deg, #2A3324 0%, #232A1F 50%, #1C221A 100%); }
 
-        /* Card animations - restrained and refined */
+        /* ===== Hero photo treatment ===== */
+        .hero-photo { animation: kenburns 24s ease-in-out infinite alternate; }
+        @keyframes kenburns { from { transform: scale(1) translateY(0); } to { transform: scale(1.08) translateY(-1.5%); } }
+        .hero-scrim { background: linear-gradient(to top, rgba(20,26,16,0.82) 0%, rgba(20,26,16,0.35) 45%, rgba(20,26,16,0.15) 100%); }
+
+        /* ===== Cards ===== */
         .recipe-card {
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                        box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                        border-color 0.3s ease;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-            border: 1px solid rgba(0, 0, 0, 0.06);
+            transition: transform var(--dur-standard) var(--ease-enter), box-shadow var(--dur-standard) var(--ease-enter), border-color var(--dur-standard) ease;
+            box-shadow: 0 1px 3px rgba(43,43,34,0.07), 0 1px 2px rgba(43,43,34,0.04);
+            border: 1px solid var(--line);
         }
-        .recipe-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1), 0 4px 10px rgba(0, 0, 0, 0.06);
-            border-color: #c5d9c0;
-        }
-        .recipe-card:focus {
-            transform: translateY(-2px);
-            outline: 2px solid #4a6741;
-            outline-offset: 3px;
-            border-color: #7a9a72;
-            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.1), 0 0 0 5px rgba(94, 128, 86, 0.24);
-        }
+        .recipe-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(43,43,34,0.12), 0 4px 10px rgba(43,43,34,0.06); border-color: rgba(74,103,65,0.4); }
+        .recipe-card:focus-visible { transform: translateY(-2px); outline: 2px solid var(--olive); outline-offset: 3px; box-shadow: 0 12px 24px rgba(43,43,34,0.1), 0 0 0 5px rgba(74,103,65,0.22); }
+        .recipe-card .card-image { transition: transform 600ms var(--ease-enter); }
+        .recipe-card:hover .card-image { transform: scale(1.04); }
+        .card-media { aspect-ratio: 4 / 3; }
+        /* Scroll reveal: once, small offset, capped stagger via --reveal-delay */
+        .reveal { opacity: 0; transform: translateY(12px); transition: opacity var(--dur-standard) var(--ease-enter), transform var(--dur-standard) var(--ease-enter); transition-delay: var(--reveal-delay, 0ms); }
+        .reveal.revealed { opacity: 1; transform: translateY(0); }
+        /* Text-first card: ruled top, large initial */
+        .text-card { background: var(--card); }
+        .text-card .initial { font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'opsz' 60; }
+        .ruled { border-top: 1px solid var(--line); }
+        .ruled-double { border-top: 3px double var(--line); }
 
-        /* Image zoom on hover - restrained */
-        .recipe-card .card-image {
-            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .recipe-card:hover .card-image {
-            transform: scale(1.03);
-        }
+        /* Favourite heart pop */
+        .fav-btn.fav-active svg { animation: heart-pop 350ms var(--ease-enter); }
+        @keyframes heart-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 70% { transform: scale(0.9); } 100% { transform: scale(1); } }
+        /* Multiplier roll */
+        .multiplier-value { animation: pop-in var(--dur-standard) var(--ease-enter); display: inline-block; }
+        @keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        /* Ingredient strike-through draws across */
+        .struck { text-decoration: line-through; text-decoration-color: var(--olive); text-decoration-thickness: 1.5px; animation: strike-draw 300ms var(--ease-enter); }
+        @keyframes strike-draw { from { text-decoration-color: transparent; } to { text-decoration-color: var(--olive); } }
 
-        /* Staggered animation for cards */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(16px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        .recipe-card {
-            animation: fadeInUp 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
-            opacity: 0;
-        }
-        .recipe-card:nth-child(1) { animation-delay: 0.04s; }
-        .recipe-card:nth-child(2) { animation-delay: 0.08s; }
-        .recipe-card:nth-child(3) { animation-delay: 0.12s; }
-        .recipe-card:nth-child(4) { animation-delay: 0.16s; }
-        .recipe-card:nth-child(5) { animation-delay: 0.20s; }
-        .recipe-card:nth-child(6) { animation-delay: 0.24s; }
-        .recipe-card:nth-child(7) { animation-delay: 0.28s; }
-        .recipe-card:nth-child(8) { animation-delay: 0.32s; }
-        .recipe-card:nth-child(n+9) { animation-delay: 0.36s; }
+        .tag-pill { transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease, background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
+        .tag-pill:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(43,43,34,0.08); }
+        .btn-press { transition: transform 100ms ease; }
+        .btn-press:active { transform: scale(0.97); }
+        .theme-toggle svg { transition: transform var(--dur-standard) var(--ease-enter), opacity var(--dur-fast) ease; }
+        .theme-toggle:hover svg { transform: rotate(25deg); }
 
-        /* Tag pill hover effect */
-        .tag-pill {
-            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-        }
-        .tag-pill:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-        }
+        /* Modal hero settle */
+        .modal-hero-img { animation: hero-settle 600ms var(--ease-enter); }
+        @keyframes hero-settle { from { transform: scale(1.06); opacity: 0.6; } to { transform: scale(1); opacity: 1; } }
+        .step-number { transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) ease; }
+        li:hover .step-number { transform: scale(1.08); }
 
-       /* Button press effect */
-        .btn-press {
-            transition: transform 0.1s ease;
-        }
-        .btn-press:active {
-            transform: scale(0.97);
-        }
+        /* Skeleton: warm paper tones */
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        .skeleton { background: linear-gradient(90deg, #EFE9DC 25%, #F7F2E6 50%, #EFE9DC 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 0.5rem; }
+        .skeleton-card { background: var(--card); border-radius: 0.75rem; overflow: hidden; box-shadow: 0 1px 3px rgba(43,43,34,0.07); border: 1px solid var(--line); }
 
-       /* Skeleton loading animation */
-        @keyframes shimmer {
-            0% {
-                background-position: -200% 0;
-            }
-            100% {
-                background-position: 200% 0;
-            }
-        }
-        .skeleton {
-            background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e0 50%, #f0f0f0 75%);
-            background-size: 200% 100%;
-            animation: shimmer 1.5s infinite;
-            border-radius: 0.5rem;
-        }
-        .skeleton-card {
-            background: white;
-            border-radius: 0.75rem;
-            overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-            border: 1px solid rgba(0, 0, 0, 0.06);
-        }
+        /* Dark mode via tokens + utility remaps */
+        .dark body { background-color: var(--bg); color: var(--ink); }
+        .dark .bg-background, .dark .bg-paper { background-color: var(--bg) !important; }
+        .dark .bg-white { background-color: var(--card) !important; }
+        .dark .bg-gray-50 { background-color: #22261F !important; }
+        .dark .text-gray-800, .dark .text-gray-900 { color: var(--ink) !important; }
+        .dark .text-gray-600, .dark .text-gray-700 { color: #C9C6B8 !important; }
+        .dark .text-gray-500 { color: #A8A696 !important; }
+        .dark .text-gray-400 { color: #858A7C !important; }
+        .dark .border-gray-100, .dark .border-gray-200 { border-color: var(--line) !important; }
+        .dark .border-gray-300 { border-color: rgba(237,233,220,0.22) !important; }
+        .dark .skeleton { background: linear-gradient(90deg, #2A2E27 25%, #343930 50%, #2A2E27 75%); background-size: 200% 100%; }
+        .dark .skeleton-card { background: var(--card); }
+        .dark input, .dark textarea, .dark select { background-color: #22261F; border-color: rgba(237,233,220,0.22); color: var(--ink); }
+        .dark input::placeholder, .dark textarea::placeholder { color: #858A7C; }
+        .dark .bg-emerald-50, .dark .bg-teal-50 { background-color: rgba(122,154,114,0.15) !important; }
+        .dark .bg-red-50 { background-color: rgba(180,95,56,0.14) !important; }
+        .dark .bg-green-50 { background-color: rgba(122,154,114,0.14) !important; }
+        .dark .recipe-placeholder { background: linear-gradient(135deg, #2A3324 0%, #232A1F 50%, #1C221A 100%); }
 
-     /* Dark Mode Styles - green-tinted dark theme */
-        .dark body {
-            background-color: #141814;
-            color: #d1d5d8;
-        }
-        .dark .bg-background {
-            background-color: #141814;
-        }
-        .dark .bg-white {
-            background-color: #222922;
-        }
-        .dark .bg-gray-50 {
-            background-color: #1c221c;
-        }
-        .dark .text-gray-800 {
-            color: #d1d5d8;
-        }
-        .dark .text-gray-600 {
-            color: #8a948a;
-        }
-        .dark .text-gray-500 {
-            color: #93a193;
-        }
-        .dark .text-gray-400 {
-            color: #5a685a;
-        }
-        .dark .text-gray-900 {
-            color: #e8ebe8;
-        }
-        .dark .text-gray-700 {
-            color: #b0bab0;
-        }
-        .dark .border-gray-100 {
-            border-color: #2a332a;
-        }
-        .dark .border-gray-200 {
-            border-color: #2a332a;
-        }
-        .dark .border-gray-300 {
-            border-color: #333d33;
-        }
-        .dark .shadow-md {
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
-        }
-        .dark .skeleton {
-            background: linear-gradient(90deg, #2a332a 25%, #333d33 50%, #2a332a 75%);
-            background-size: 200% 100%;
-        }
-        .dark .skeleton-card {
-            background: #222922;
-        }
-        .dark .recipe-placeholder {
-            background: linear-gradient(135deg, #1e2e1e 0%, #1a281a 50%, #152015 100%);
-        }
-        .dark .recipe-placeholder::before {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 24 24' fill='none' stroke='%235e8056' stroke-width='1' stroke-linecap='round' stroke-linejoin='round' opacity='0.15'%3E%3Cpath d='M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'/%3E%3C/svg%3E");
-        }
-        .dark input, .dark textarea, .dark select {
-            background-color: #1c221c;
-            border-color: #333d33;
-            color: #d1d5d8;
-        }
-        .dark input::placeholder, .dark textarea::placeholder {
-            color: #5a685a;
-        }
-        .dark .bg-emerald-50 {
-            background-color: rgba(94, 128, 86, 0.15);
-        }
-        .dark .bg-teal-50 {
-            background-color: rgba(94, 128, 86, 0.15);
-        }
-        .dark .bg-red-50 {
-            background-color: rgba(180, 83, 83, 0.12);
-        }
-        .dark .bg-green-50 {
-            background-color: rgba(86, 150, 86, 0.12);
-        }
+        /* Condensed sticky bar */
+        .sticky-bar { transition: transform var(--dur-standard) var(--ease-enter), opacity var(--dur-fast) ease; }
 
-        /* ============================================
-           REDUCED MOTION - Accessibility
-           ============================================ */
         @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-                scroll-behavior: auto !important;
-            }
-            .recipe-card {
-                animation: none;
-                opacity: 1;
-            }
-            .recipe-card:hover {
-                transform: none;
-            }
-            .recipe-card .card-image {
-                transition: none;
-            }
-            .recipe-card:hover .card-image {
-                transform: none;
-            }
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .hero-photo, .modal-hero-img, .multiplier-value { animation: none; }
+            .recipe-card:hover, .recipe-card:focus-visible, .recipe-card:hover .card-image { transform: none; }
         }
 
         @media print {
@@ -268,7 +152,7 @@
             body > div[aria-labelledby="modal-title"] .fixed.inset-0 { display: none !important; }
 
             /* The Modal Card itself */
-            body > div[aria-labelledby="modal-title"] .inline-block {
+            body > div[aria-labelledby="modal-title"] .modal-panel {
                 display: block !important;
                 width: 100% !important;
                 max-width: 100% !important;
@@ -295,8 +179,8 @@
             .bg-white, .bg-gray-50, .bg-background { background: white !important; }
 
             /* Typography adjustments */
-            h3#modal-title { font-family: 'Playfair Display', serif !important; color: black !important; font-size: 24pt !important; text-align: center !important; margin-bottom: 0.5cm !important; }
-            body > div[aria-labelledby="modal-title"] h4 { font-family: 'Playfair Display', serif !important; color: black !important; margin-top: 1cm !important; }
+            h3#modal-title { font-family: 'Fraunces', Georgia, serif !important; color: black !important; font-size: 24pt !important; text-align: center !important; margin-bottom: 0.5cm !important; }
+            body > div[aria-labelledby="modal-title"] h4 { font-family: 'Fraunces', Georgia, serif !important; color: black !important; margin-top: 1cm !important; }
 
             /* Layout - Force Grid for recipe content */
             body > div[aria-labelledby="modal-title"] .grid { display: grid !important; grid-template-columns: 1fr 1.6fr !important; gap: 1cm !important; }
@@ -319,31 +203,11 @@
            MOBILE & SMALL-SCREEN POLISH
            ============================================ */
         @media (max-width: 639px) {
-            /* Ensure minimum 44px touch targets for all interactive elements */
-            .btn-press,
-            .touch-target,
-            input[type="text"],
-            input[type="url"],
-            input[type="file"],
-            textarea,
-            select {
-                min-height: 44px;
-            }
-            .touch-target {
-                min-width: 44px;
-            }
-            /* Ensure form inputs have comfortable tap area */
-            input[type="text"], input[type="url"], textarea {
-                font-size: 16px !important; /* Prevents iOS zoom on focus */
-            }
-            /* Keep modal bodies scrollable and visible on short viewports */
-            .recipe-modal-body {
-                max-height: 58vh;
-            }
-            .form-modal-body {
-                max-height: 72vh;
-                padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
-            }
+            .btn-press, .touch-target, input[type="text"], input[type="url"], input[type="file"], textarea, select { min-height: 44px; }
+            .touch-target { min-width: 44px; }
+            input[type="text"], input[type="url"], textarea { font-size: 16px !important; }
+            .recipe-modal-body { max-height: 58vh; }
+            .form-modal-body { max-height: 72vh; padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
         }
     </style>
     <script>
@@ -352,27 +216,31 @@
             theme: {
                 extend: {
                     colors: {
+                        paper: '#FAF6EE',
+                        ink: '#2B2B22',
+                        terra: { DEFAULT: '#B45F38', dark: '#9A4E2C', soft: '#F3E4D3' },
                         emerald: {
-                            50: '#f4f7f0',
-                            100: '#e3ebe0',
-                            200: '#c5d9c0',
-                            300: '#9db996',
-                            400: '#7a9a72',
-                            500: '#5e8056',
-                            600: '#4a6741',
-                            700: '#3b5234',
-                            800: '#2f412a',
+                            50: '#F4F6EC',
+                            100: '#E4E8D9',
+                            200: '#C9D3B4',
+                            300: '#9DB996',
+                            400: '#7A9A72',
+                            500: '#5E8056',
+                            600: '#4A6741',
+                            700: '#3B5234',
+                            800: '#2F412A',
                             900: '#273624',
                         },
                         secondary: '#6B7280',
-                        background: '#FAFAF5',
-                        'background-dark': '#141814',
-                        'surface-dark': '#1a2019',
-                        'card-dark': '#222922',
+                        background: '#FAF6EE',
+                        'background-dark': '#1E211C',
+                        'surface-dark': '#22261F',
+                        'card-dark': '#272B24',
                     },
                     fontFamily: {
                         sans: ['Inter', 'system-ui', 'sans-serif'],
-                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        serif: ['Fraunces', 'Georgia', 'serif'],
+                        hand: ['Caveat', 'cursive'],
                     }
                 }
             }
@@ -395,91 +263,53 @@
       x-init="init()"
       @keydown.escape.window="if (showFormModal) closeForm(); else if (selectedRecipe) closeRecipe();">
 
-    <!-- Hero Header Section -->
-    <header class="relative bg-gradient-to-br from-[#3b5234] via-[#4a6741] to-[#5e8056] overflow-hidden">
-        <!-- Decorative background pattern -->
-        <div class="absolute inset-0 opacity-[0.07]">
-            <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <pattern id="hero-pattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-                        <circle cx="20" cy="20" r="1.5" fill="white"/>
-                    </pattern>
-                </defs>
-                <rect width="100%" height="100%" fill="url(#hero-pattern)"/>
-            </svg>
-        </div>
-        
-        <!-- Subtle decorative elements -->
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-            <svg class="absolute top-6 left-[8%] w-10 h-10 text-white/15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-            </svg>
-            <svg class="absolute top-14 right-[12%] w-8 h-8 text-white/10" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-            </svg>
-            <svg class="absolute bottom-10 left-[18%] w-9 h-9 text-white/8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M21 15.546c-.523 0-1.046.151-1.5.454a2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.704 2.704 0 01-3 0 2.701 2.701 0 00-1.5-.454M9 6v2m3-2v2m3-2v2M9 3h.01M12 3h.01M15 3h.01M21 21v-7a2 2 0 00-2-2H5a2 2 0 00-2 2v7h18z"/>
-            </svg>
-            <svg class="absolute bottom-14 right-[6%] w-11 h-11 text-white/10" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05l-5 2V1h-2v6.05l-5-2 1.35 10.51v.01c.09.79.78 1.43 1.59 1.43h1.66l-.67 5.23c-.04.32.21.61.54.61.24 0 .45-.17.5-.4l.78-5.44h.78l.78 5.44c.05.23.26.4.5.4.33 0 .58-.29.54-.61l-.67-5.23z"/>
-            </svg>
-        </div>
-        
-       <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 md:py-14">
+    <!-- Hero Header Section: photo-led -->
+    <header class="relative overflow-hidden bg-emerald-800">
+        <img src="https://family-recipes-backend.robrary.workers.dev/api/images/imported/1798041696806-y0kmk42l.webp"
+             alt="" aria-hidden="true" fetchpriority="high"
+             onerror="this.remove()"
+             class="hero-photo absolute inset-0 h-full w-full object-cover">
+        <div class="hero-scrim absolute inset-0"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-20">
             <!-- Dark Mode Toggle -->
-            <div class="absolute top-2 right-2 sm:top-4 sm:right-4 z-10">
-                <button @click="toggleDarkMode()"
-                        class="bg-white/15 backdrop-blur-sm hover:bg-white/25 text-white rounded-full p-2.5 transition-all duration-200 shadow-lg"
+            <div class="absolute top-4 right-4 sm:top-6 sm:right-6 z-10">
+                <button @click="toggleDarkMode()" aria-label="Toggle dark mode"
+                        class="theme-toggle bg-white/15 backdrop-blur-sm hover:bg-white/25 text-white rounded-full p-2.5 transition-colors duration-200 shadow-lg"
                         :title="darkMode ? 'Switch to light mode' : 'Switch to dark mode'">
-                    <!-- Sun icon (shown in dark mode) -->
                     <svg x-show="darkMode" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                     </svg>
-                    <!-- Moon icon (shown in light mode) -->
                     <svg x-show="!darkMode" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
                     </svg>
                 </button>
             </div>
-
-           <div class="text-center mb-5 sm:mb-7">
-                <!-- Logo/Title -->
-                <div class="inline-flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 mb-3 cursor-pointer" @click="resetFilters()">
-                    <div class="bg-white/15 backdrop-blur-sm rounded-full p-2 sm:p-2.5 flex-shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 sm:h-9 sm:w-9 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                        </svg>
-                    </div>
-                    <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white drop-shadow-lg serif tracking-tight">Cari's Family Recipes</h1>
-                </div>
-                <p class="text-emerald-100 text-sm sm:text-base md:text-lg max-w-sm sm:max-w-xl mx-auto leading-relaxed font-light">
+            <div class="text-center max-w-2xl mx-auto">
+                <p class="handwritten text-2xl sm:text-3xl text-amber-200/90 mb-1">from Cari's kitchen,</p>
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-semibold text-white tracking-tight">Cari's Family Recipes</h1>
+                <div class="ruled-double w-24 mx-auto my-4 sm:my-5 border-white/40"></div>
+                <p class="text-white/85 text-base sm:text-lg max-w-xl mx-auto leading-relaxed font-light">
                     Treasured recipes passed down through generations, made with love.
                 </p>
             </div>
-
-           <!-- Search Bar - Centered and Prominent -->
-            <div class="max-w-2xl mx-auto">
+            <!-- Search Bar -->
+            <div class="max-w-2xl mx-auto mt-7 sm:mt-9">
                 <div class="relative">
-                    <input
-                        type="text"
-                        id="search"
-                        placeholder="Search for a recipe..."
-                        class="w-full pl-12 sm:pl-14 pr-12 py-3 sm:py-3.5 text-sm sm:text-base border-0 rounded-xl shadow-xl focus:ring-2 focus:ring-white/30 outline-none transition bg-white/95 backdrop-blur-sm placeholder-gray-400"
-                        x-model="searchQuery"
-                    >
+                    <input type="text" id="search" placeholder="Search for a recipe..."
+                           class="w-full pl-12 sm:pl-14 pr-12 py-3.5 sm:py-4 text-base border-0 rounded-full shadow-2xl focus:ring-2 focus:ring-amber-200/60 outline-none transition bg-white/95 backdrop-blur-sm placeholder-gray-400"
+                           x-model="searchQuery" @scroll.window="scrolled = window.scrollY > 240">
                     <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
-                        <svg class="h-5 w-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="h-5 w-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
                     </div>
-                    <div class="absolute inset-y-0 right-0 pr-2 sm:pr-4 flex items-center gap-1.5 sm:gap-2">
-                        <button x-show="searchQuery" @click="searchQuery = ''" class="text-gray-400 hover:text-gray-600 focus:outline-none btn-press p-2 rounded-full" title="Clear search">
+                    <div class="absolute inset-y-0 right-0 pr-2 sm:pr-3 flex items-center gap-1.5 sm:gap-2">
+                        <button x-show="searchQuery" @click="searchQuery = ''" class="text-gray-400 hover:text-gray-600 btn-press p-2 rounded-full" title="Clear search" aria-label="Clear search">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                             </svg>
                         </button>
-                        <!-- Add Recipe Button -->
-                        <button @click="openForm()" class="bg-white/90 hover:bg-white text-emerald-600 rounded-lg p-2 sm:p-2.5 shadow-md transition-colors btn-press" title="Add Recipe">
+                        <button @click="openForm()" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full p-2.5 shadow-md transition-colors btn-press" title="Add Recipe" aria-label="Add recipe">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                             </svg>
@@ -487,25 +317,33 @@
                     </div>
                 </div>
             </div>
-
-           <!-- Recipe count -->
-             <div class="text-center mt-4 sm:mt-5">
-                <p class="text-emerald-200 text-sm">
-                    <span x-text="filteredRecipes.length"></span> 
+            <div class="text-center mt-5">
+                <p class="text-white/80 text-sm">
+                    <span x-text="filteredRecipes.length"></span>
                     <span x-text="filteredRecipes.length === 1 ? 'recipe' : 'recipes'"></span>
                     <span x-show="searchQuery || selectedTags.length > 0"> found</span>
                     <span x-show="!searchQuery && selectedTags.length === 0"> in the collection</span>
                 </p>
             </div>
         </div>
-        
-        <!-- Curved bottom edge -->
-        <div class="absolute bottom-0 left-0 right-0">
-             <svg class="w-full h-6 sm:h-8 md:h-12" viewBox="0 0 1440 48" fill="none" preserveAspectRatio="none">
-                <path d="M0 48h1440V24C1200 40 960 48 720 48S240 40 0 24v24z" fill="#FAFAF5"/>
-            </svg>
-        </div>
     </header>
+
+    <!-- Condensed sticky bar (appears on scroll) -->
+    <div class="sticky-bar fixed top-0 inset-x-0 z-40 bg-paper/95 dark:bg-[#1E211C]/95 backdrop-blur-md border-b border-emerald-100 dark:border-[#333D33] shadow-sm"
+         :class="scrolled ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'"
+         aria-hidden="true">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-3">
+            <span class="serif font-semibold text-emerald-800 dark:text-amber-100 whitespace-nowrap cursor-pointer hidden sm:block" @click="resetFilters()">Cari's Recipes</span>
+            <div class="relative flex-1 max-w-xl">
+                <input type="text" placeholder="Search recipes..." x-model="searchQuery"
+                       class="w-full pl-10 pr-4 py-2 text-sm rounded-full border border-emerald-200 dark:border-[#333D33] bg-white dark:bg-[#22261F] outline-none focus:ring-2 focus:ring-emerald-500/40">
+                <svg class="h-4 w-4 text-emerald-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </div>
+            <button @click="openForm()" class="btn-press shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-full" aria-label="Add recipe">+ Add</button>
+        </div>
+    </div>
 
     <!-- Main Content -->
     <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full">
@@ -568,7 +406,7 @@
         </div>
 
         <!-- Tag Filters - Pill Style -->
-        <div x-show="!isLoading && !error && allTags.length > 0" class="mb-6 sm:mb-8">
+        <div x-show="!isLoading && !error && allTags.length > 0" class="mb-6 sm:mb-8 sticky top-12 z-30 bg-paper/95 dark:bg-[#1E211C]/95 backdrop-blur-md py-3 -mx-1 px-1 rounded-b-xl">
           <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
                 <span class="text-sm font-medium text-gray-500">Filter by category:</span>
                 <!-- Sort Dropdown -->
@@ -614,85 +452,68 @@
             </div>
         </div>
 
-        <!-- Recipe Grid - Pinterest-style Hero Image Cards -->
+        <!-- Recipe Grid: one card root; photo media or typographic header by data -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
             <template x-for="(recipe, index) in filteredRecipes" :key="recipe.id || index">
-                <div class="recipe-card bg-white rounded-xl shadow-md overflow-hidden flex flex-col cursor-pointer group"
+                <div class="recipe-card reveal bg-white rounded-xl overflow-hidden flex flex-col cursor-pointer group"
+                     :class="!recipe.image_url ? 'text-card' : ''"
+                     :style="'--reveal-delay:' + Math.min(index, 7) * 30 + 'ms'"
                      @click="openRecipe(recipe)"
                      @keydown.enter="openRecipe(recipe)"
-                     tabindex="0"
-                     role="button"
+                     tabindex="0" role="button"
                      :aria-label="'View recipe: ' + recipe.title">
-                    
-                    <!-- Hero Image Section -->
-                    <div class="relative h-40 sm:h-48 overflow-hidden" :class="!recipe.image_url ? 'recipe-placeholder' : ''">
-                        <img x-show="recipe.image_url" 
-                             :src="recipe.image_url" 
-                             :alt="recipe.title"
-                             class="card-image w-full h-full object-cover">
-                        
-                        <!-- Gradient overlay for text readability -->
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
-                        
-                      <!-- Tags positioned on image -->
+                    <!-- Photo media (only when the recipe has an image) -->
+                    <div x-show="recipe.image_url" class="relative card-media overflow-hidden">
+                        <img :src="recipe.image_url" :alt="recipe.title" loading="lazy" decoding="async"
+                             class="card-image w-full h-full object-cover opacity-0 transition-opacity duration-500"
+                             @load="$el.classList.remove('opacity-0')">
                         <div class="absolute top-2 sm:top-3 left-2 sm:left-3 flex flex-wrap gap-1 max-w-[calc(100%-3.5rem)]">
                             <template x-for="tag in recipe.tags.slice(0, 2)" :key="tag">
-                                <span class="tag-pill inline-flex items-center px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-semibold bg-white/90 backdrop-blur-sm shadow-sm"
-                                      :class="getCategoryColor(tag)"
-                                      x-text="tag"></span>
+                                <span class="inline-flex items-center px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-semibold shadow-sm"
+                                      :class="getCategoryColor(tag)" x-text="tag"></span>
                             </template>
-                            <span x-show="recipe.tags.length > 2"
-                                  class="tag-pill inline-flex items-center px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium bg-white/80 backdrop-blur-sm text-gray-600 shadow-sm"
-                                  x-text="'+' + (recipe.tags.length - 2)"></span>
                         </div>
-                        
-                     <!-- Favorite Button -->
                         <button @click.stop="toggleFavorite(recipe.id)"
-                                class="absolute top-2 right-2 sm:top-3 sm:right-3 bg-white/20 backdrop-blur-sm hover:bg-white/40 rounded-full p-1.5 sm:p-2 transition-all"
-                                :class="isFavorite(recipe.id) ? 'text-red-500' : 'text-white'"
-                                :title="isFavorite(recipe.id) ? 'Remove from favorites' : 'Add to favorites'">
+                                class="fav-btn absolute top-2 right-2 sm:top-3 sm:right-3 rounded-full p-1.5 sm:p-2 transition-colors backdrop-blur-sm bg-white/20 hover:bg-white/40"
+                                :class="isFavorite(recipe.id) ? 'fav-active text-red-500' : 'text-white'"
+                                :aria-label="isFavorite(recipe.id) ? 'Remove from favorites' : 'Add to favorites'">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" :fill="isFavorite(recipe.id) ? 'currentColor' : 'none'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                             </svg>
                         </button>
-                        
-                      <!-- Title overlay on image -->
-                        <div class="absolute bottom-0 left-0 right-0 p-3 sm:p-4">
-                            <h3 class="text-base sm:text-xl font-bold text-white drop-shadow-lg group-hover:text-emerald-200 transition-colors line-clamp-2"
-                                x-text="recipe.title"></h3>
-                        </div>
                     </div>
-                    
-                   <!-- Card Body -->
-                    <div class="p-3 sm:p-4 flex flex-col flex-grow">
-                        <!-- Ingredient Preview -->
-                        <p class="text-xs sm:text-sm text-gray-500 line-clamp-2 mb-3 sm:mb-4 flex-grow leading-relaxed">
-                            <span x-text="(Array.isArray(recipe.ingredients) ? recipe.ingredients : []).map(i => i.startsWith('__SECTION__') ? '' : i).filter(i => i).slice(0, 4).join(', ')"></span>...
-                        </p>
-                        
-                        <!-- Meta info footer -->
-                        <div class="flex items-center justify-between text-[11px] sm:text-xs text-gray-400 pt-2 sm:pt-3 border-t border-gray-100">
-                            <div class="flex items-center gap-2 sm:gap-3">
-                                <div class="flex items-center gap-1" x-show="recipe.serves">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0z" />
-                                    </svg>
-                                    <span x-text="recipe.serves.replace('Serves:', '').trim()"></span>
-                                </div>
-                                <div class="flex items-center gap-1" x-show="recipe.cook_time">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                    <span x-text="recipe.cook_time.replace('Cook Time:', '').trim()"></span>
+                    <div class="p-4 sm:p-5 flex flex-col flex-grow">
+                        <!-- Typographic header (no-photo recipes) -->
+                        <div x-show="!recipe.image_url" class="flex items-start gap-4 mb-3">
+                            <span class="initial shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-3xl sm:text-4xl font-semibold"
+                                  :class="index % 3 === 0 ? 'bg-emerald-100 text-emerald-800' : (index % 3 === 1 ? 'bg-terra-soft text-terra-dark' : 'bg-[#EFE9DC] text-[#6E5A33]')"
+                                  x-text="recipe.title.charAt(0)"></span>
+                            <div class="min-w-0 flex-1">
+                                <h3 class="text-lg sm:text-xl font-semibold text-gray-900 leading-snug line-clamp-2" x-text="recipe.title"></h3>
+                                <div class="flex flex-wrap gap-1.5 mt-2">
+                                    <template x-for="tag in recipe.tags.slice(0, 2)" :key="tag">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold" :class="getCategoryColor(tag)" x-text="tag"></span>
+                                    </template>
                                 </div>
                             </div>
-                            <!-- View indicator - always visible on mobile, hover on desktop -->
-                            <div class="flex items-center gap-0.5 sm:gap-1 text-emerald-500 opacity-60 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-                                <span class="font-medium text-[11px] sm:text-xs">View</span>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            <button @click.stop="toggleFavorite(recipe.id)"
+                                    class="fav-btn shrink-0 rounded-full p-1.5 transition-colors"
+                                    :class="isFavorite(recipe.id) ? 'fav-active text-red-500' : 'text-gray-400 hover:text-red-400'"
+                                    :aria-label="isFavorite(recipe.id) ? 'Remove from favorites' : 'Add to favorites'">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" :fill="isFavorite(recipe.id) ? 'currentColor' : 'none'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                                 </svg>
+                            </button>
+                        </div>
+                        <h3 x-show="recipe.image_url" class="text-lg sm:text-xl font-semibold text-gray-900 leading-snug line-clamp-2" x-text="recipe.title"></h3>
+                        <p class="text-sm text-gray-500 leading-relaxed line-clamp-3 mt-1.5"
+                           x-text="(Array.isArray(recipe.ingredients) ? recipe.ingredients : []).filter(i => !i.startsWith('__SECTION__')).slice(0, recipe.image_url ? 3 : 5).join(' \u00b7 ')"></p>
+                        <div class="flex items-center justify-between text-xs text-gray-500 pt-3 mt-auto ruled">
+                            <div class="flex items-center gap-3">
+                                <span x-show="recipe.serves" x-text="recipe.serves.replace('Serves:', '').trim()"></span>
+                                <span x-show="recipe.cook_time" x-text="recipe.cook_time.replace('Cook Time:', '').trim()"></span>
                             </div>
+                            <span class="text-emerald-600 font-medium opacity-60 sm:opacity-0 group-hover:opacity-100 transition-opacity">View →</span>
                         </div>
                     </div>
                 </div>
@@ -710,9 +531,7 @@
                         </svg>
                     </div>
                     <!-- Decorative elements -->
-                    <div class="absolute top-2 right-1/4 w-3 h-3 bg-emerald-200 rounded-full animate-pulse"></div>
-                    <div class="absolute bottom-4 left-1/4 w-2 h-2 bg-emerald-300 rounded-full animate-pulse" style="animation-delay: 0.5s;"></div>
-                    <div class="absolute top-1/2 right-1/5 w-2 h-2 bg-emerald-300 rounded-full animate-pulse" style="animation-delay: 1s;"></div>
+                    <p class="handwritten text-2xl text-emerald-600 mt-3">no matches in the book… yet</p>
                 </div>
                 
                 <!-- Different messages based on context -->
@@ -748,7 +567,7 @@
 
     <!-- Recipe Detail Modal - Magazine Style -->
     <div x-show="selectedRecipe && !showFormModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true" x-cloak>
-        <div class="flex items-end justify-center min-h-screen pt-2 sm:pt-4 px-2 sm:px-4 pb-4 sm:pb-20 text-center sm:block sm:p-0">
+        <div class="flex items-center justify-center min-h-screen p-4 sm:p-6">
 
             <div x-show="selectedRecipe && !showFormModal"
                  x-transition:enter="ease-out duration-300"
@@ -761,23 +580,21 @@
                  @click="closeRecipe()"
                  aria-hidden="true"></div>
 
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-
             <div x-show="selectedRecipe && !showFormModal"
                   x-transition:enter="ease-out duration-300"
-                  x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                  x-transition:enter-start="opacity-0 translate-y-4 sm:scale-95"
                   x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
                   x-transition:leave="ease-in duration-200"
                   x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-                  x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                  class="inline-block align-bottom bg-white rounded-t-2xl sm:rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl w-full max-h-[92vh] sm:max-h-[85vh]">
+                  x-transition:leave-end="opacity-0 translate-y-4 sm:scale-95"
+                  class="modal-panel relative w-full sm:max-w-4xl max-h-[92vh] sm:max-h-[85vh] bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all">
 
                 <!-- Full-bleed Hero Image -->
                 <div class="relative h-48 sm:h-64 md:h-80 overflow-hidden" :class="!selectedRecipe?.image_url ? 'recipe-placeholder h-40 sm:h-48' : ''">
                     <img x-show="selectedRecipe?.image_url" 
-                         :src="selectedRecipe?.image_url" 
+                         :src="selectedRecipe?.image_url"
                          :alt="selectedRecipe?.title"
-                         class="w-full h-full object-cover">
+                         class="modal-hero-img w-full h-full object-cover">
                     
                     <!-- Gradient overlay -->
                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10"></div>
@@ -858,7 +675,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
                                 </svg>
                             </button>
-                            <span class="text-base sm:text-sm font-bold w-12 text-center text-emerald-800" x-text="multiplier + 'x'"></span>
+                            <span class="multiplier-value text-base sm:text-sm font-bold w-12 text-center text-emerald-800" x-text="multiplier + 'x'"></span>
                             <button @click="multiplier += 0.5" class="p-2.5 sm:p-1.5 rounded-lg hover:bg-emerald-100 text-emerald-600 focus:outline-none transition btn-press" title="Increase">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -884,7 +701,7 @@
                                         <li :class="ingredient.startsWith('__SECTION__')
                                             ? 'font-bold text-gray-800 mt-3 sm:mt-4 pt-2 text-sm sm:text-base border-t border-gray-100'
                                             : 'flex items-start gap-2 text-gray-600 text-sm py-1.5 sm:py-1 hover:bg-emerald-50 rounded px-2 -mx-2 transition-colors cursor-pointer'"
-                                            @click="!ingredient.startsWith('__SECTION__') && ($el.classList.toggle('line-through'), $el.classList.toggle('text-gray-400'))">
+                                            @click="!ingredient.startsWith('__SECTION__') && ($el.classList.toggle('struck'), $el.classList.toggle('text-gray-400'))">
                                             <span x-show="!ingredient.startsWith('__SECTION__')" class="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"></span>
                                             <span x-text="scaleIngredient(ingredient.replace('__SECTION__', ''), multiplier)"></span>
                                         </li>
@@ -905,11 +722,11 @@
                                 <template x-for="(step, index) in selectedRecipe?.directions" :key="index">
                                     <li :class="step.startsWith('__SECTION__')
                                         ? 'font-bold text-gray-800 mt-4 sm:mt-6 pt-3 text-sm sm:text-base border-t border-gray-200'
-                                        : 'flex gap-3 sm:gap-4 text-gray-600 text-sm leading-relaxed'">
+                                        : 'flex gap-3 sm:gap-4 text-gray-700 text-base sm:text-lg leading-relaxed'">
                                         <span x-show="!step.startsWith('__SECTION__')"
-                                              class="flex-shrink-0 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs sm:text-sm font-bold"
+                                              class="step-number flex-shrink-0 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs sm:text-sm font-bold"
                                               x-text="getStepNumber(selectedRecipe.directions, index)"></span>
-                                        <span x-text="step.replace('__SECTION__', '')" class="pt-0.5"></span>
+                                        <span x-text="step.replace('__SECTION__', '')" class="pt-1"></span>
                                     </li>
                                 </template>
                             </ol>
@@ -934,11 +751,10 @@
 
     <!-- Add/Edit Form Modal (Moved outside Main) -->
     <div x-show="showFormModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="form-modal-title" role="dialog" aria-modal="true" x-cloak>
-        <div class="flex items-end justify-center min-h-screen pt-2 sm:pt-4 px-2 sm:px-4 pb-4 sm:pb-20 text-center sm:block sm:p-0">
+        <div class="flex items-center justify-center min-h-screen p-4 sm:p-6">
             <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="closeForm()" aria-hidden="true"></div>
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
 
-            <div class="inline-block align-bottom bg-white rounded-t-2xl sm:rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl w-full max-h-[92vh] sm:max-h-[85vh]">
+            <div class="relative w-full sm:max-w-2xl max-h-[92vh] sm:max-h-[85vh] bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all">
                 <form @submit.prevent="saveRecipe">
                     <div class="bg-white px-4 pt-4 pb-4 sm:px-6 sm:pt-6 sm:pb-4 form-modal-body max-h-[85vh] sm:max-h-[75vh] overflow-y-auto">
                         <h3 class="text-xl sm:text-2xl font-bold text-gray-900 serif mb-3 sm:mb-4" x-text="formData.id ? 'Edit Recipe' : 'Add New Recipe'"></h3>
@@ -1086,6 +902,7 @@
             <p class="text-center text-gray-500 dark:text-gray-500 text-sm">
                 &copy; <span x-text="new Date().getFullYear()"></span> Cari's Family Recipes. All rights reserved.
             </p>
+            <p class="handwritten text-center text-xl text-emerald-600 mt-2">made with love, by Cari</p>
         </div>
     </footer>
 
@@ -1166,6 +983,23 @@
         const alpineScript = document.createElement('script');
         alpineScript.src = 'https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js';
         document.head.appendChild(alpineScript);
+    </script>
+
+    <!-- Scroll reveal: once per card, capped stagger -->
+    <script>
+        (function () {
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            function revealAll() { document.querySelectorAll('.reveal:not(.revealed)').forEach(function (el) { el.classList.add('revealed'); }); }
+            if (reduce || !('IntersectionObserver' in window)) { document.addEventListener('DOMContentLoaded', revealAll); return; }
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) { entry.target.classList.add('revealed'); io.unobserve(entry.target); }
+                });
+            }, { rootMargin: '0px 0px -8% 0px' });
+            new MutationObserver(function () {
+                document.querySelectorAll('.reveal:not(.revealed)').forEach(function (el) { io.observe(el); });
+            }).observe(document.body, { childList: true, subtree: true });
+        })();
     </script>
 
     <!-- Service Worker Registration & PWA Install -->

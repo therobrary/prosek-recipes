@@ -12,14 +12,14 @@ export const SORT_OPTIONS = [
 ];
 
 export const CATEGORY_COLORS = {
-    'Dessert': 'bg-pink-100 text-pink-800',
-    'Main Dish': 'bg-red-100 text-red-800',
-    'Soup & Stew': 'bg-yellow-100 text-yellow-800',
-    'Salad': 'bg-green-100 text-green-800',
-    'Breakfast': 'bg-blue-100 text-blue-800',
-    'Beverage': 'bg-purple-100 text-purple-800',
-    'Mexican': 'bg-orange-100 text-orange-800',
-    'Pasta & Italian': 'bg-emerald-100 text-emerald-800'
+    'Dessert': 'bg-[#F3E4D3] text-[#8A4B2A]',
+    'Main Dish': 'bg-[#E4E8D9] text-[#44552F]',
+    'Soup & Stew': 'bg-[#E9E6D8] text-[#6B5E3A]',
+    'Salad': 'bg-[#E4E8D9] text-[#44552F]',
+    'Breakfast': 'bg-[#EFE9DC] text-[#6E5A33]',
+    'Beverage': 'bg-[#E9E6D8] text-[#6B5E3A]',
+    'Mexican': 'bg-[#F3E4D3] text-[#8A4B2A]',
+    'Pasta & Italian': 'bg-[#E4E8D9] text-[#44552F]'
 };
 
 export const VALIDATION_LIMITS = {

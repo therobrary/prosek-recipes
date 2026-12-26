@@ -4,8 +4,8 @@
   "description": "Treasured family recipes passed down through generations",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAFAF5",
-  "theme_color": "#5e8056",
+  "background_color": "#FAF6EE",
+  "theme_color": "#4A6741",
   "orientation": "portrait-primary",
   "icons": [
     {

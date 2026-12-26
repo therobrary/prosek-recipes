@@ -1,6 +1,6 @@
-const CACHE_NAME = 'cari-recipes-v4';
-const STATIC_CACHE = 'cari-static-v4';
-const DYNAMIC_CACHE = 'cari-dynamic-v4';
+const CACHE_NAME = 'cari-recipes-v5';
+const STATIC_CACHE = 'cari-static-v5';
+const DYNAMIC_CACHE = 'cari-dynamic-v5';
 
 // Static assets to cache immediately on install
 const STATIC_ASSETS = [
@@ -18,7 +18,7 @@ const STATIC_ASSETS = [
   '/js/cookbook.js',
   'https://cdn.tailwindcss.com',
   'https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js',
-  'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap'
+  'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@300;400;500;600&family=Caveat:wght@600&display=swap'
 ];
 
 // Install event - cache static assets
